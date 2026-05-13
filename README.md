@@ -1,32 +1,34 @@
-# AI Stats Lab: Training and Evaluating Classification Models
-
-## Duration
-
-Estimated time: 2 hours
-
----
+# AI Stats Lab: Bias-Variance Tradeoff
 
 ## Topic
 
-This lab is based on evaluating binary classification models using:
+This lab focuses on the **bias-variance tradeoff** in machine learning.
 
-- Confusion matrix
-- Recall
-- Fallout
-- Precision
-- Accuracy
-- Decision thresholds
-- Effect of changing thresholds
-- Training two classifiers
-- Comparing model performance
+You will work with:
 
-The key idea is that classification evaluation is not just accuracy. Different applications may require different trade-offs. For example, lowering a threshold may increase recall but also increase fallout.
+- Nonlinear data generation
+- Polynomial regression
+- Model complexity
+- Train/dev error comparison
+- Bias and variance diagnosis
+- Regularization comparison
+- Model improvement recommendations
+
+The main idea is that model complexity affects generalization.
+
+A very simple model may **underfit** and have **high bias**.
+
+A very complex model may **overfit** and have **high variance**.
+
+A good model balances bias and variance.
+
+This lab is connected to model iteration: instead of randomly trying model changes, we use train/dev error to decide whether to increase model complexity, add regularization, collect more data, or keep the model.
 
 ---
 
-## Files
+## Repository Structure
 
-Your repository must contain:
+Your repository must contain exactly these files:
 
 ```text
 AI_stats_lab.py
