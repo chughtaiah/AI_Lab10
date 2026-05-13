@@ -3,235 +3,195 @@ import AI_stats_lab as lab
 
 
 # ============================================================
-# Question 1: Confusion Matrix, Metrics, and Threshold Effects
+# Question 1 Tests
 # ============================================================
 
-def test_confusion_matrix_counts_basic():
-    y_true = np.array([1, 1, 0, 0])
-    y_pred = np.array([1, 0, 1, 0])
-
-    TP, FP, FN, TN = lab.confusion_matrix_counts(y_true, y_pred)
-
-    assert TP == 1
-    assert FP == 1
-    assert FN == 1
-    assert TN == 1
-
-
-def test_classification_metrics_basic():
-    y_true = np.array([1, 1, 0, 0])
-    y_pred = np.array([1, 0, 1, 0])
-
-    metrics = lab.classification_metrics(y_true, y_pred)
-
-    assert isinstance(metrics, dict)
-
-    assert abs(metrics["recall"] - 0.5) < 1e-6
-    assert abs(metrics["fallout"] - 0.5) < 1e-6
-    assert abs(metrics["precision"] - 0.5) < 1e-6
-    assert abs(metrics["accuracy"] - 0.5) < 1e-6
-
-
-def test_zero_division_metrics():
-    y_true = np.array([0, 0, 0, 0])
-    y_pred = np.array([0, 0, 0, 0])
-
-    metrics = lab.classification_metrics(y_true, y_pred)
-
-    assert metrics["recall"] == 0.0
-    assert metrics["precision"] == 0.0
-    assert metrics["fallout"] == 0.0
-    assert metrics["accuracy"] == 1.0
-
-
-def test_apply_threshold_basic():
-    scores = np.array([0.2, 0.5, 0.8])
-    threshold = 0.5
-
-    preds = lab.apply_threshold(scores, threshold)
-
-    expected = np.array([0, 1, 1])
-
-    assert isinstance(preds, np.ndarray)
-    assert np.array_equal(preds, expected)
-
-
-def test_threshold_metrics_analysis_structure():
-    y_true = np.array([1, 1, 0, 0])
-    scores = np.array([0.9, 0.6, 0.4, 0.1])
-    thresholds = np.array([0.0, 0.5, 1.0])
-
-    result = lab.threshold_metrics_analysis(y_true, scores, thresholds)
-
-    assert isinstance(result, list)
-    assert len(result) == 3
-
-    required_keys = {
-        "threshold",
-        "recall",
-        "fallout",
-        "precision",
-        "accuracy"
-    }
-
-    for item in result:
-        assert isinstance(item, dict)
-        assert required_keys.issubset(item.keys())
-
-
-def test_threshold_metrics_analysis_values():
-    y_true = np.array([1, 1, 0, 0])
-    scores = np.array([0.9, 0.6, 0.4, 0.1])
-    thresholds = np.array([0.0, 0.5, 1.0])
-
-    result = lab.threshold_metrics_analysis(y_true, scores, thresholds)
-
-    # threshold = 0.0
-    # predictions = [1, 1, 1, 1]
-    assert abs(result[0]["recall"] - 1.0) < 1e-6
-    assert abs(result[0]["fallout"] - 1.0) < 1e-6
-
-    # threshold = 0.5
-    # predictions = [1, 1, 0, 0]
-    assert abs(result[1]["recall"] - 1.0) < 1e-6
-    assert abs(result[1]["fallout"] - 0.0) < 1e-6
-
-    # threshold = 1.0
-    # predictions = [0, 0, 0, 0]
-    assert abs(result[2]["recall"] - 0.0) < 1e-6
-    assert abs(result[2]["fallout"] - 0.0) < 1e-6
-
-
-def test_threshold_recall_fallout_trend():
-    y_true = np.array([1, 1, 0, 0])
-    scores = np.array([0.9, 0.6, 0.4, 0.1])
-    thresholds = np.array([0.0, 0.5, 1.0])
-
-    result = lab.threshold_metrics_analysis(y_true, scores, thresholds)
-
-    recalls = [item["recall"] for item in result]
-    fallouts = [item["fallout"] for item in result]
-
-    # As threshold increases, fewer items are predicted positive.
-    assert recalls[0] >= recalls[1] >= recalls[2]
-    assert fallouts[0] >= fallouts[1] >= fallouts[2]
-
-
-# ============================================================
-# Question 2: Train Two Classifiers and Evaluate Them
-# ============================================================
-
-def test_train_two_classifiers_basic():
-    X_train = np.array([
-        [0.0, 0.0],
-        [0.0, 1.0],
-        [1.0, 0.0],
-        [1.0, 1.0],
-        [2.0, 2.0],
-        [2.0, 3.0],
-    ])
-
-    y_train = np.array([0, 0, 0, 1, 1, 1])
-
-    models = lab.train_two_classifiers(X_train, y_train)
-
-    assert isinstance(models, dict)
-    assert "logistic_regression" in models
-    assert "decision_tree" in models
-
-    assert hasattr(models["logistic_regression"], "predict")
-    assert hasattr(models["logistic_regression"], "predict_proba")
-    assert hasattr(models["decision_tree"], "predict")
-    assert hasattr(models["decision_tree"], "predict_proba")
-
-
-def test_evaluate_classifier_basic_answers():
-    X_train = np.array([
-        [0.0, 0.0],
-        [0.0, 1.0],
-        [1.0, 0.0],
-        [1.0, 1.0],
-        [2.0, 2.0],
-        [2.0, 3.0],
-    ])
-
-    y_train = np.array([0, 0, 0, 1, 1, 1])
-
-    X_test = np.array([
-        [0.0, 0.5],
-        [1.5, 1.5],
-    ])
-
-    y_test = np.array([0, 1])
-
-    models = lab.train_two_classifiers(X_train, y_train)
-
-    result = lab.evaluate_classifier(
-        models["decision_tree"],
-        X_test,
-        y_test,
-        threshold=0.5
+def test_generate_nonlinear_data_shape():
+    X, y = lab.generate_nonlinear_data(
+        n_samples=50,
+        noise=0.1,
+        random_state=42
     )
 
+    assert isinstance(X, np.ndarray)
+    assert isinstance(y, np.ndarray)
+    assert X.shape == (50, 1)
+    assert y.shape == (50,)
+
+
+def test_generate_nonlinear_data_reproducibility():
+    X1, y1 = lab.generate_nonlinear_data(
+        n_samples=30,
+        noise=0.2,
+        random_state=10
+    )
+
+    X2, y2 = lab.generate_nonlinear_data(
+        n_samples=30,
+        noise=0.2,
+        random_state=10
+    )
+
+    assert np.allclose(X1, X2)
+    assert np.allclose(y1, y2)
+
+
+def test_create_polynomial_model_predicts():
+    X = np.array([[0.0], [0.5], [1.0]])
+    y = np.array([0.0, 1.0, 0.0])
+
+    model = lab.create_polynomial_model(degree=2)
+    model.fit(X, y)
+
+    preds = model.predict(X)
+
+    assert len(preds) == len(y)
+
+
+def test_evaluate_polynomial_degrees_structure():
+    X, y = lab.generate_nonlinear_data(
+        n_samples=80,
+        noise=0.1,
+        random_state=0
+    )
+
+    degrees = [1, 3, 5]
+
+    results = lab.evaluate_polynomial_degrees(
+        X,
+        y,
+        degrees,
+        test_size=0.25,
+        random_state=0
+    )
+
+    assert isinstance(results, dict)
+
     required_keys = {
-        "TP",
-        "FP",
-        "FN",
-        "TN",
-        "recall",
-        "fallout",
-        "precision",
-        "accuracy"
+        "degrees",
+        "train_errors",
+        "dev_errors",
+        "best_degree"
     }
 
+    assert required_keys.issubset(results.keys())
+    assert results["degrees"] == degrees
+    assert len(results["train_errors"]) == len(degrees)
+    assert len(results["dev_errors"]) == len(degrees)
+
+    for err in results["train_errors"]:
+        assert err >= 0
+
+    for err in results["dev_errors"]:
+        assert err >= 0
+
+    assert results["best_degree"] in degrees
+
+
+def test_diagnose_from_errors_high_bias():
+    result = lab.diagnose_from_errors(
+        train_error=0.25,
+        dev_error=0.27,
+        high_error_threshold=0.15,
+        gap_threshold=0.05
+    )
+
     assert isinstance(result, dict)
-    assert required_keys.issubset(result.keys())
-
-    assert result["TP"] + result["FP"] + result["FN"] + result["TN"] == len(y_test)
-
-    assert 0 <= result["recall"] <= 1
-    assert 0 <= result["fallout"] <= 1
-    assert 0 <= result["precision"] <= 1
-    assert 0 <= result["accuracy"] <= 1
+    assert abs(result["generalization_gap"] - 0.02) < 1e-6
+    assert result["diagnosis"] == "high_bias"
 
 
-def test_compare_classifiers_basic():
-    X_train = np.array([
-        [0.0, 0.0],
-        [0.0, 1.0],
-        [1.0, 0.0],
-        [1.0, 1.0],
-        [2.0, 2.0],
-        [2.0, 3.0],
-    ])
+def test_diagnose_from_errors_high_variance():
+    result = lab.diagnose_from_errors(
+        train_error=0.05,
+        dev_error=0.16,
+        high_error_threshold=0.15,
+        gap_threshold=0.05
+    )
 
-    y_train = np.array([0, 0, 0, 1, 1, 1])
+    assert isinstance(result, dict)
+    assert abs(result["generalization_gap"] - 0.11) < 1e-6
+    assert result["diagnosis"] == "high_variance"
 
-    X_test = np.array([
-        [0.0, 0.5],
-        [1.5, 1.5],
-    ])
 
-    y_test = np.array([0, 1])
+def test_diagnose_from_errors_high_bias_and_high_variance():
+    result = lab.diagnose_from_errors(
+        train_error=0.25,
+        dev_error=0.35,
+        high_error_threshold=0.15,
+        gap_threshold=0.05
+    )
 
-    result = lab.compare_classifiers(
+    assert isinstance(result, dict)
+    assert abs(result["generalization_gap"] - 0.10) < 1e-6
+    assert result["diagnosis"] == "high_bias_and_high_variance"
+
+
+def test_diagnose_from_errors_good_fit():
+    result = lab.diagnose_from_errors(
+        train_error=0.08,
+        dev_error=0.10,
+        high_error_threshold=0.15,
+        gap_threshold=0.05
+    )
+
+    assert isinstance(result, dict)
+    assert abs(result["generalization_gap"] - 0.02) < 1e-6
+    assert result["diagnosis"] == "good_fit"
+
+
+# ============================================================
+# Question 2 Tests
+# ============================================================
+
+def test_regularization_comparison_structure():
+    X, y = lab.generate_nonlinear_data(
+        n_samples=80,
+        noise=0.1,
+        random_state=5
+    )
+
+    X_train = X[:60]
+    y_train = y[:60]
+    X_dev = X[60:]
+    y_dev = y[60:]
+
+    alphas = [0.0, 0.1, 1.0]
+
+    result = lab.regularization_comparison(
         X_train,
         y_train,
-        X_test,
-        y_test,
-        threshold=0.5
+        X_dev,
+        y_dev,
+        alphas
     )
 
     assert isinstance(result, dict)
-    assert "logistic_regression" in result
-    assert "decision_tree" in result
 
-    for model_name in ["logistic_regression", "decision_tree"]:
-        assert "TP" in result[model_name]
-        assert "FP" in result[model_name]
-        assert "FN" in result[model_name]
-        assert "TN" in result[model_name]
-        assert "accuracy" in result[model_name]
-        assert "recall" in result[model_name]
-        assert "fallout" in result[model_name]
-        assert "precision" in result[model_name]
+    required_keys = {
+        "alphas",
+        "train_errors",
+        "dev_errors",
+        "best_alpha"
+    }
+
+    assert required_keys.issubset(result.keys())
+
+    assert result["alphas"] == alphas
+    assert len(result["train_errors"]) == len(alphas)
+    assert len(result["dev_errors"]) == len(alphas)
+    assert result["best_alpha"] in alphas
+
+    for err in result["train_errors"]:
+        assert err >= 0
+
+    for err in result["dev_errors"]:
+        assert err >= 0
+
+
+def test_recommend_action():
+    assert lab.recommend_action("high_bias") == "increase_model_complexity"
+    assert lab.recommend_action("high_variance") == "add_regularization_or_more_data"
+    assert lab.recommend_action("high_bias_and_high_variance") == "increase_complexity_then_regularize"
+    assert lab.recommend_action("good_fit") == "keep_model_or_minor_tuning"
+    assert lab.recommend_action("other") == "unknown_diagnosis"
