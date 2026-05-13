@@ -1,18 +1,16 @@
 """
 AI_stats_lab.py
 
-Lab: Training and Evaluating Classification Models
+Lab: Bias-Variance Tradeoff
 
 Topics:
-- Confusion matrix
-- Recall
-- Fallout
-- Precision
-- Accuracy
-- Thresholding prediction scores
-- Effect of changing threshold
-- Training two classifiers
-- Comparing model performance
+- Nonlinear data generation
+- Polynomial regression
+- Train/dev error comparison
+- Model complexity
+- Bias-variance diagnosis
+- Regularization comparison
+- Model improvement recommendations
 
 Instructions:
 - Implement all functions.
@@ -23,220 +21,173 @@ Instructions:
 
 import numpy as np
 
-from sklearn.linear_model import LogisticRegression
-from sklearn.tree import DecisionTreeClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import mean_squared_error
 
 
 # ============================================================
-# Question 1: Confusion Matrix, Metrics, and Threshold Effects
+# Question 1: Model Complexity and Generalization
 # ============================================================
 
-def confusion_matrix_counts(y_true, y_pred):
+def generate_nonlinear_data(n_samples=100, noise=0.1, random_state=42):
     """
-    Compute confusion matrix counts for binary classification.
+    Generate a nonlinear regression dataset.
+
+    True function:
+        y = sin(2*pi*x) + Gaussian noise
 
     Parameters:
-        y_true : true labels, values must be 0 or 1
-        y_pred : predicted labels, values must be 0 or 1
+        n_samples    : number of samples
+        noise        : standard deviation of Gaussian noise
+        random_state : random seed
 
     Returns:
-        (TP, FP, FN, TN)
+        X, y
 
-    Definitions:
-        TP = actual positive and predicted positive
-        FP = actual negative but predicted positive
-        FN = actual positive but predicted negative
-        TN = actual negative and predicted negative
+    X shape must be:
+        (n_samples, 1)
 
-    Hints:
-        - Compare y_true and y_pred element by element.
-        - You may use a loop or NumPy boolean masks.
-        - Return the values in this exact order:
-              (TP, FP, FN, TN)
+    y shape must be:
+        (n_samples,)
     """
     pass
 
 
-def classification_metrics(y_true, y_pred):
+def create_polynomial_model(degree):
     """
-    Compute classification metrics.
+    Create a polynomial regression model using sklearn Pipeline.
 
-    Returns:
-        A dictionary with keys:
-            "recall"
-            "fallout"
-            "precision"
-            "accuracy"
-
-    Formulas:
-        recall    = TP / (TP + FN)
-        fallout   = FP / (FP + TN)
-        precision = TP / (TP + FP)
-        accuracy  = (TP + TN) / (TP + FP + FN + TN)
-
-    If a denominator is zero, return 0.0 for that metric.
-
-    Hints:
-        - First call confusion_matrix_counts.
-        - Then compute each metric from TP, FP, FN, and TN.
-        - Return a dictionary, not a tuple or list.
-    """
-    pass
-
-
-def apply_threshold(scores, threshold):
-    """
-    Convert prediction scores into binary predictions.
+    The pipeline must contain:
+        PolynomialFeatures(degree=degree, include_bias=False)
+        LinearRegression()
 
     Parameters:
-        scores    : predicted probabilities or scores
-        threshold : decision threshold
+        degree : polynomial degree
 
     Returns:
-        NumPy array:
-            1 if score >= threshold
-            0 otherwise
-
-    Hints:
-        - Convert scores to a NumPy array if needed.
-        - Use the rule:
-              score >= threshold  -> 1
-              score < threshold   -> 0
+        sklearn Pipeline object
     """
     pass
 
 
-def threshold_metrics_analysis(y_true, scores, thresholds):
+def evaluate_polynomial_degrees(X, y, degrees, test_size=0.3, random_state=0):
     """
-    Analyze how changing threshold affects recall and fallout.
+    Train polynomial models with different degrees and compute train/dev errors.
 
     Parameters:
-        y_true     : true binary labels
-        scores     : predicted probabilities or scores
-        thresholds : list or array of threshold values
+        X            : feature matrix
+        y            : target values
+        degrees      : list of polynomial degrees
+        test_size    : fraction of data used for dev set
+        random_state : random seed
 
     Returns:
-        A list of dictionaries, one per threshold:
-
-        [
-            {
-                "threshold": threshold,
-                "recall": recall,
-                "fallout": fallout,
-                "precision": precision,
-                "accuracy": accuracy
-            },
-            ...
-        ]
+        {
+            "degrees": list of degrees,
+            "train_errors": list of training MSE values,
+            "dev_errors": list of dev MSE values,
+            "best_degree": degree with lowest dev error
+        }
 
     Hints:
-        - For each threshold:
-            1. Convert scores to predictions using apply_threshold.
-            2. Compute classification_metrics.
-            3. Store the threshold and metrics in a dictionary.
+        - Split data into train/dev once using train_test_split.
+        - For each degree:
+            1. Create polynomial model.
+            2. Fit on train set.
+            3. Predict on train set and compute train MSE.
+            4. Predict on dev set and compute dev MSE.
+        - Select best_degree using the lowest dev error.
+    """
+    pass
 
-    Important idea:
-        Lower threshold usually predicts more positives.
-        This usually increases recall but may also increase fallout.
 
-        Higher threshold usually predicts fewer positives.
-        This usually decreases fallout but may also decrease recall.
+def diagnose_from_errors(train_error, dev_error, high_error_threshold=0.15, gap_threshold=0.05):
+    """
+    Diagnose model behavior using train and dev error.
+
+    Parameters:
+        train_error          : training error
+        dev_error            : dev error
+        high_error_threshold : threshold for high train error
+        gap_threshold        : threshold for high dev-train gap
+
+    Returns:
+        {
+            "train_error": train_error,
+            "dev_error": dev_error,
+            "generalization_gap": dev_error - train_error,
+            "diagnosis": diagnosis_string
+        }
+
+    Diagnosis rules:
+        If train_error > high_error_threshold and gap <= gap_threshold:
+            "high_bias"
+
+        If train_error <= high_error_threshold and gap > gap_threshold:
+            "high_variance"
+
+        If train_error > high_error_threshold and gap > gap_threshold:
+            "high_bias_and_high_variance"
+
+        Otherwise:
+            "good_fit"
     """
     pass
 
 
 # ============================================================
-# Question 2: Train Two Classifiers and Evaluate Them
+# Question 2: Regularization and Model Improvement
 # ============================================================
 
-def train_two_classifiers(X_train, y_train):
+def regularization_comparison(X_train, y_train, X_dev, y_dev, alphas):
     """
-    Train two binary classifiers:
-
-    1. Logistic Regression
-    2. Decision Tree Classifier
+    Compare Ridge regression models with different regularization strengths.
 
     Parameters:
         X_train : training features
-        y_train : training labels
+        y_train : training targets
+        X_dev   : dev features
+        y_dev   : dev targets
+        alphas  : list of Ridge alpha values
 
     Returns:
-        A dictionary:
-
         {
-            "logistic_regression": trained logistic regression model,
-            "decision_tree": trained decision tree model
+            "alphas": list of alpha values,
+            "train_errors": list of training MSE values,
+            "dev_errors": list of dev MSE values,
+            "best_alpha": alpha with lowest dev error
         }
 
-    Requirements:
-        - Use LogisticRegression from sklearn.linear_model
-        - Use DecisionTreeClassifier from sklearn.tree
-        - Use max_iter=1000 for LogisticRegression
-        - Use random_state=0 for DecisionTreeClassifier
-
     Hints:
-        - Create both models.
-        - Fit both models using model.fit(X_train, y_train).
-        - Return the trained models in a dictionary.
+        - Train Ridge(alpha=alpha) for each alpha.
+        - Compute train and dev MSE.
+        - Select best_alpha using the lowest dev error.
     """
     pass
 
 
-def evaluate_classifier(model, X_test, y_test, threshold=0.5):
+def recommend_action(diagnosis):
     """
-    Evaluate a trained classifier.
+    Recommend an action based on bias/variance diagnosis.
 
-    Steps:
-        1. Get predicted probabilities for the positive class.
-        2. Convert probabilities to predicted labels using threshold.
-        3. Compute confusion matrix counts.
-        4. Compute recall, fallout, precision, and accuracy.
+    Required mapping:
+        "high_bias" ->
+            "increase_model_complexity"
 
-    Returns:
-        A dictionary with keys:
+        "high_variance" ->
+            "add_regularization_or_more_data"
 
-        {
-            "TP": value,
-            "FP": value,
-            "FN": value,
-            "TN": value,
-            "recall": value,
-            "fallout": value,
-            "precision": value,
-            "accuracy": value
-        }
+        "high_bias_and_high_variance" ->
+            "increase_complexity_then_regularize"
 
-    Hints:
-        - Use:
-              model.predict_proba(X_test)[:, 1]
-          to get positive-class probabilities.
-        - Then call apply_threshold.
-        - Then call confusion_matrix_counts.
-        - Then call classification_metrics.
-        - Combine the counts and metrics into one dictionary.
-    """
-    pass
+        "good_fit" ->
+            "keep_model_or_minor_tuning"
 
-
-def compare_classifiers(X_train, y_train, X_test, y_test, threshold=0.5):
-    """
-    Train two classifiers and evaluate both on the same test set.
-
-    Returns:
-        A dictionary:
-
-        {
-            "logistic_regression": evaluation_dictionary,
-            "decision_tree": evaluation_dictionary
-        }
-
-    Each evaluation dictionary must contain:
-        TP, FP, FN, TN, recall, fallout, precision, accuracy
-
-    Hints:
-        - First call train_two_classifiers.
-        - Then evaluate both classifiers using evaluate_classifier.
-        - Return a dictionary with results for both models.
+        anything else ->
+            "unknown_diagnosis"
     """
     pass
 
